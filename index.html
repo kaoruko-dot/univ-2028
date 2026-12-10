@@ -649,7 +649,8 @@ function paintGrid(list, note, mode){
 function spBtn(s){
   return `<button class="u-btn" data-sp="${s.id}" style="border-color:#ddd6fe;background:linear-gradient(180deg,#faf8ff,#fff)">
     <div class="n">${s.shortName}</div>
-    <div class="r">${spSci(s) ? '🔬 과기원' : '🎖 사관·경찰'} · ${spQuotaShort(s)}</div></button>`;
+    <div class="r">${spSci(s) ? '🔬 과기원' : '🎖 사관·경찰'}</div>
+    <div class="r" style="color:#5b21b6;font-weight:700">${spQuotaShort(s)}</div></button>`;
 }
 function paintSpecialGrid(mode){
   $('#ugrid').innerHTML = specialList().map(spBtn).join('');

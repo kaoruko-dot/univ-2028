@@ -136,10 +136,12 @@ details.more .inner{padding:0 15px 15px}
 .rhero h2{margin:4px 0 0;font-size:clamp(19px,4.2vw,24px);letter-spacing:-.03em}
 .rhero .rsub{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.6}
 .rtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+@media(max-width:470px){.rtabs{grid-template-columns:1fr}}
 .rtab{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 13px;text-align:left;cursor:pointer;min-height:56px}
 .rtab:hover{border-color:#86efac}
 .rtab.on{border-color:#059669;background:#ecfdf5;box-shadow:0 0 0 3px rgba(5,150,105,.12)}
-.rtab .t{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rtab .t{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rtab .t .pill{flex:0 0 auto}
 .rtab .s{font-size:11px;color:var(--ink3);margin-top:3px;font-weight:600}
 .rtab .s.on{color:#047857}
 .rbox-w{border:1px solid #d1fae5;background:#fff;border-radius:16px;padding:16px}
@@ -163,7 +165,8 @@ details.more .inner{padding:0 15px 15px}
 .rcmp{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;background:#fff;border-radius:10px;overflow:hidden}
 .rcmp th,.rcmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .rcmp th{background:#ecfdf5;color:#065f46;font-size:11px;font-weight:800}
-.rcmp td:first-child{font-weight:700;color:var(--ink2);white-space:nowrap}
+.rcmp td:first-child{font-weight:700;color:var(--ink2);white-space:nowrap;width:26%}
+@media(max-width:470px){.rcmp{font-size:11.5px}.rcmp th,.rcmp td{padding:8px 6px}}
 
 .cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .tcard{border:1.5px solid var(--line);border-radius:15px;padding:13px;background:#fff;cursor:pointer;text-align:left;transition:.15s}
@@ -927,7 +930,7 @@ function ruralCutBlock(timing, ru, c){
   if (!ct) return `<div class="rminok" style="background:#f8fafc;border-color:var(--line);color:var(--ink2)">
       <b>전년도 농어촌 입결</b> · 공개된 농어촌 70%${isSusi?'컷':' 백분위'}이 없습니다. 일반전형 컷은 참고만 하고 <a href="https://www.adiga.kr" target="_blank" rel="noopener">어디가</a>에서 학과별 농어촌 입결을 확인하세요.</div>`;
   return `<div class="cards">
-      <div class="tcard rural on" style="cursor:default">
+      <div class="tcard rural on" style="cursor:default;grid-column:auto">
         <div class="nm">전년도 농어촌 70%${isSusi?'컷':' 백분위'}</div>
         <div class="q">${isSusi ? num(ct.med) + '등급' : num(ct.med,1) + '점'}</div>
         <div class="s">${isSusi ? `${num(ct.min)}~${num(ct.max)}등급` : `${num(ct.min,1)}~${num(ct.max,1)}점`} · ${ct.n}개 모집단위</div>

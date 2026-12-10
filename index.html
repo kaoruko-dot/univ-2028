@@ -618,7 +618,7 @@ function guideBlock(compact){
   return `<div class="card pad guide-card" style="margin-top:14px">
     <div class="sec-h ghead" style="margin-bottom:2px">
       <div><h2>📚 입학처 공식 학생부 가이드 · 우수 사례</h2>
-        <div class="sub" style="margin-top:3px">${compact ? (state.type||'') + ' 전형을 준비할 때 먼저 볼 자료' : '대학이 직접 공개한 안내서·가이드북과, 그 안에 실린 평가 포인트·사례만 모았어요'}</div></div>
+        <div class="sub" style="margin-top:3px">${compact ? (state.type === '농어촌' ? '농어촌 전형을 준비할 때' : (state.type||'') + ' 전형을 준비할 때') + ' 먼저 볼 자료' : '대학이 직접 공개한 안내서·가이드북과, 그 안에 실린 평가 포인트·사례만 모았어요'}</div></div>
     </div>
     ${body}
     <div class="gfoot">
@@ -1029,7 +1029,7 @@ function renderRuralStep3(){
       <div class="rsec">
         <div class="lab">전년도 농어촌 입결</div>
         ${ruralCutBlock(t, ru, c)}
-        ${info.src ? `<div class="hint" style="margin-top:6px">출처: 2028학년도 입학전형 시행계획 ${info.src}</div>` : ''}
+        ${info.src ? `<div class="hint" style="margin-top:6px">출처: ${info.src}</div>` : ''}
       </div>
       ${ruralRowsHtml(t, d)}
       <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
@@ -1468,7 +1468,7 @@ function resultJeongsi(){
   if (!r){
     return `<div class="result"><span class="tier t-na">입력 대기</span>
       <h3>성적을 입력하면 비교 결과가 나와요</h3>
-      <div class="cmp">이 대학 정시 일반전형 70%컷은 중앙 <b>${num(base.med,1)}점</b>(학과별 ${num(base.min,1)}~${num(base.max,1)}점, ${base.n}개 모집단위)입니다.</div></div>`;
+      <div class="cmp">이 대학 ${label} 70%컷은 중앙 <b>${num(st.med,1)}점</b>(학과별 ${num(st.min,1)}~${num(st.max,1)}점, ${st.n}개 모집단위)입니다.</div></div>`;
   }
   const tier = tierJeongsi(r.avg, st);
   const span = Math.max(0.01, st.max - st.min);

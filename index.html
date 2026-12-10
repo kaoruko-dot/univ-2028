@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2028 대입전형 분석 | 대학별 수시·정시 모집인원과 내 성적 비교</title>
-<meta name="description" content="2028학년도 전국 4년제 대학 194개교의 수시·정시 모집인원과 계열별 반영비율을 단계별로 확인하고, 내신 5등급제를 9등급제로 환산해 전년도 입결과 비교해 봅니다. 대교협 2028학년도 대학입학전형시행계획 기준.">
+<title>2028 대입전형 분석 | 수시·정시·농어촌 모집인원과 내 성적 비교</title>
+<meta name="description" content="2028학년도 전국 4년제 대학 194개교의 수시·정시 모집인원과 계열별 반영비율, 농어촌전형(정원외)의 수시·정시 평가기준을 단계별로 확인하고, 내신 5등급제를 9등급제로 환산해 전년도 입결과 비교해 봅니다. 대교협 2028학년도 대학입학전형시행계획 기준.">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -163,6 +163,8 @@ details.more .inner{padding:0 15px 15px}
 .relig .rt{font-size:12.5px;font-weight:800;color:#047857;margin-bottom:6px}
 .relig ul{margin:6px 0 0;padding-left:17px;display:grid;gap:4px}
 .rtbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rtbl-hint{display:none;font-size:11px;color:var(--ink3);margin-top:5px}
+@media(max-width:470px){.rtbl-hint{display:block}}
 .rtbl .rcmp{min-width:520px}
 .rcmp{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;background:#fff;border-radius:10px;overflow:hidden}
 .rcmp th,.rcmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -1070,6 +1072,7 @@ function renderRuralStep3(){
           ${row('수능최저', x => x.minok || '-')}
         </tbody>
       </table></div>
+      <div class="rtbl-hint">표가 잘리면 좌우로 넘겨서 볼 수 있어요.</div>
     </div>`;
   }
 

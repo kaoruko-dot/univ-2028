@@ -162,6 +162,8 @@ details.more .inner{padding:0 15px 15px}
 .relig{border:1px dashed #a7f3d0;background:#f8fffb;border-radius:14px;padding:14px;font-size:12px;line-height:1.7;color:var(--ink2)}
 .relig .rt{font-size:12.5px;font-weight:800;color:#047857;margin-bottom:6px}
 .relig ul{margin:6px 0 0;padding-left:17px;display:grid;gap:4px}
+.rtbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rtbl .rcmp{min-width:520px}
 .rcmp{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;background:#fff;border-radius:10px;overflow:hidden}
 .rcmp th,.rcmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .rcmp th{background:#ecfdf5;color:#065f46;font-size:11px;font-weight:800}
@@ -1057,7 +1059,7 @@ function renderRuralStep3(){
       ? x.elements.map(e => `${e.k} ${e.v == null ? '' : e.v + '%'}`).join(' · ') : '-';
     cmp = `<div class="rbox-w" style="margin-top:12px">
       <h3>수시 농어촌 vs 정시 농어촌</h3>
-      <table class="rcmp">
+      <div class="rtbl"><table class="rcmp">
         <thead><tr><th></th><th>수시 농어촌</th><th>정시 농어촌</th></tr></thead>
         <tbody>
           ${row('운영', x => x.has === true ? '운영' : x.has === false ? '미모집' : '확인 필요')}
@@ -1067,7 +1069,7 @@ function renderRuralStep3(){
           ${row('전형요소', el)}
           ${row('수능최저', x => x.minok || '-')}
         </tbody>
-      </table>
+      </table></div>
     </div>`;
   }
 

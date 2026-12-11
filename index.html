@@ -619,6 +619,7 @@ const QUICK_INSEOUL = ['snu','yonsei','korea','sogang','skku','hanyang','cau','k
 const QUICK_GNATIONAL = ['kangwon','knu','gnu','pusan','jnu','jbnu','jeju','cnu','cbnu'];
 
 const state = {
+  dept:null, deptQ:'', dtrack:null,
   step:1, uniId:null, timing:null, rtiming:null, type:null, track:null,
   special:null, spTrack:null, subjTab:null, subjAll:false, subjFrom:2,
   artsTab:'schools', artsQ:'', artsSchool:null, artsField:'', artsMore:30,
@@ -2793,12 +2794,14 @@ function renderStep4(){
         <div>${rightTop}${rightBottom}</div>
       </div>
       <div class="hint" style="margin-top:14px">
-        ※ 전년도 컷은 각 대학이 어디가에 공개한 2026학년도 입시결과를 학과 단위로 모아 중앙값·범위를 낸 값이에요.
-        같은 학생도 대학마다 반영 교과·환산 방식이 달라 등급이 달라지니 지원 전 학과별 값과 모집요강을 꼭 확인하세요.
+        ※ 위 <b>학과(모집단위)별 입결</b>은 각 대학이 어디가에 공개한 2026학년도 전형 결과의 모집단위별 50%·70%컷을 그대로 옮긴 값이고,
+        학과를 고르지 않았을 때 아래에 나오는 비교는 그 값을 모아 중앙값·범위를 낸 값이에요.
+        같은 학생도 대학마다 반영 교과·환산 방식이 달라 등급이 달라지니 지원 전 모집요강을 꼭 확인하세요.
       </div>
     </div>`;
 
   // 세그먼트
+  mountDeptPanel();
   $$('#step4 [data-seg]').forEach(seg => {
     const key = seg.dataset.seg;
     $$('button', seg).forEach(b => b.onclick = () => {
@@ -2890,6 +2893,316 @@ function renderReform(){
         <div class="rnote">전국 정시 모집인원은 2027학년도 68,134명 → 2028학년도 <b>66,894명</b>으로 1,240명 줄었습니다(19.7% → 19.2%). 수시는 277,583명 → <b>281,895명</b>으로 늘었습니다.</div></div>
     </div>`;
 }
+
+/* ===== DEPT_CUTOFF_PANEL_START ===== */
+/* 학과(모집단위)별 전년도 입결 — raw/dept_cutoffs.json (어디가 2026학년도 전형결과) */
+let DEPT = null, DEPT_ST = 0, DEPT_ERR = null;      // 0 대기 · 1 불러오는 중 · 2 완료 · 3 실패
+
+function deptOf(short){ return (DEPT && DEPT.universities && DEPT.universities[short]) || null; }
+function deptEnsure(redraw){
+  if (DEPT_ST) return;
+  DEPT_ST = 1;
+  fetch('dept_cutoffs.json')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => { DEPT = j; DEPT_ST = 2; })
+    .catch(e => { DEPT_ST = 3; DEPT_ERR = e; })
+    .then(() => { if (typeof redraw === 'function') redraw(); });
+}
+function normT(s){
+  return String(s || '').replace(/[\s()\[\]{}·_\-–—,.·]/g, '').replace(/전형$/, '').toLowerCase();
+}
+function deptStyle(){
+  if (document.getElementById('deptStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'deptStyle';
+  st.textContent = `
+  #deptBox{margin-top:12px}
+  .dpt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .dpt-head h2{font-size:15.5px;margin:0}
+  .dpt-badge{font-size:11px;color:#334155;background:#eef2ff;border:1px solid #dbe3ff;border-radius:999px;padding:2px 8px}
+  .dpt-search{margin-top:9px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+  .dpt-list{margin-top:9px;max-height:258px;overflow:auto;border:1px solid var(--line);border-radius:11px;background:#fff}
+  .dpt-row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;padding:8px 11px;
+    border:0;border-bottom:1px solid #eef1f6;background:#fff;cursor:pointer;font:inherit}
+  .dpt-row:last-child{border-bottom:0}
+  .dpt-row:hover{background:#f7f9ff}
+  .dpt-row.on{background:#eef3ff;box-shadow:inset 3px 0 0 var(--brand)}
+  .dpt-nm{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dpt-cut{font-size:12.5px;font-weight:700;color:#1d4ed8;white-space:nowrap}
+  .dpt-cut.na{color:#94a3b8;font-weight:500}
+  .dpt-sub{grid-column:1/3;font-size:11px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dpt-more{grid-column:1/3;font-size:11px;color:#7c3aed}
+  .dpt-empty{padding:14px;font-size:12.5px;color:var(--ink3);text-align:center}
+  .dpt-card{margin-top:11px;border:1px solid #dbe3ff;background:linear-gradient(180deg,#f8faff,#fff);border-radius:13px;padding:12px 13px}
+  .dpt-card .nm{font-size:14.5px;font-weight:800;color:var(--ink)}
+  .dpt-card .tr{font-size:11.5px;color:var(--ink3);margin-top:2px}
+  .dpt-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+  @media(max-width:520px){.dpt-grid{grid-template-columns:repeat(3,1fr)}}
+  .dpt-cell{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 6px;text-align:center}
+  .dpt-cell .k{font-size:10.5px;color:var(--ink3)}
+  .dpt-cell .v{font-size:14px;font-weight:800;color:var(--ink);margin-top:1px}
+  .dpt-cells{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .dpt-chip{font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--ink2)}
+  .dpt-chip.on{border-color:var(--brand);color:var(--brand);background:#eff3ff;font-weight:700}
+  .dpt-tier{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-top:9px}
+  .dpt-tier.ok{background:#e7f8f0;color:#0b7a55}
+  .dpt-tier.mid{background:#e8f0ff;color:#1d4ed8}
+  .dpt-tier.soft{background:#fff4e5;color:#b45309}
+  .dpt-tier.up{background:#fdeaea;color:#b91c1c}
+  .dpt-tier.na{background:#f1f5f9;color:#475569}
+  .dpt-bar{position:relative;height:7px;border-radius:99px;background:linear-gradient(90deg,#c7d2fe,#bfdbfe,#fde68a);margin-top:11px}
+  .dpt-bar .me{position:absolute;top:-4px;width:3px;height:15px;border-radius:2px;background:#111827}
+  .dpt-bar .q{position:absolute;top:0;width:1px;height:7px;background:#64748b}
+  .dpt-lbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3);margin-top:4px}
+  .dpt-src{margin-top:9px;font-size:10.5px;color:var(--ink3);line-height:1.5}
+  `;
+  document.head.appendChild(st);
+}
+
+/* 이 대학·이 시기·이 전형유형에서 볼 수 있는 학과별 행 */
+function deptRows(u){
+  const D = deptOf(u.short);
+  if (!D) return null;
+  const susi = effTiming() === 'susi';
+  const ruralMode = (state.timing === 'rural') || !!state.score.rural;
+  const wantType = (state.type === '농어촌') ? null : state.type;
+  const out = [];
+  D.tracks.forEach(t => {
+    if (susi){ if (t.g !== '교과' && t.g !== '종합') return; if (wantType && t.g !== wantType) return; }
+    else { if (t.g !== '수능') return; }
+    const isRural = /농어촌/.test(t.k || '');
+    if (ruralMode !== isRural) return;
+    t.r.forEach(r => {
+      const w = r.w || '';
+      if (susi && w && !/^수시/.test(w)) return;
+      if (!susi && !/^정시/.test(w)) return;
+      out.push(Object.assign({}, r, { track: t.k, grp: t.g, camp: t.cp, isRural }));
+    });
+  });
+  return out;
+}
+function deptCutText(r, susi){
+  if (susi){
+    if (r.g7 != null) return '70% ' + num(r.g7) + '등급';
+    if (r.g5 != null) return '50% ' + num(r.g5) + '등급';
+    return '';
+  }
+  if (r.p7 != null) return '70% ' + num(r.p7, 1) + '점';
+  if (r.p5 != null) return '50% ' + num(r.p5, 1) + '점';
+  return '';
+}
+function deptPickRow(rows){
+  let best = rows[0], bs = -1;
+  rows.forEach(r => {
+    let sc = 0;
+    const nt = normT(state.track), nr = normT(r.track);
+    if (nt && nr && (nr.indexOf(nt) >= 0 || nt.indexOf(nr) >= 0)) sc += 12;
+    if (r.g5 != null || r.g7 != null || r.p5 != null || r.p7 != null) sc += 4;
+    sc += Math.min(6, Math.log10((r.f || r.q || 1) + 1) * 2);
+    if (sc > bs){ bs = sc; best = r; }
+  });
+  return best;
+}
+function deptGroups(rows){
+  const m = new Map();
+  (rows || []).forEach(r => { if (!m.has(r.d)) m.set(r.d, []); m.get(r.d).push(r); });
+  const list = [];
+  m.forEach((rs, d) => list.push({ d, rows: rs, main: deptPickRow(rs) }));
+  const susi = effTiming() === 'susi';
+  list.sort((a, b) => {
+    const av = susi ? (a.main.g7 != null ? a.main.g7 : a.main.g5) : (a.main.p7 != null ? a.main.p7 : a.main.p5);
+    const bv = susi ? (b.main.g7 != null ? b.main.g7 : b.main.g5) : (b.main.p7 != null ? b.main.p7 : b.main.p5);
+    if (av == null && bv == null) return a.d.localeCompare(b.d, 'ko');
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    return susi ? av - bv : bv - av;
+  });
+  return list;
+}
+function deptTierSusi(g9, r){
+  if (g9 == null || r == null) return null;
+  const c50 = r.g5, c70 = r.g7;
+  if (c50 == null && c70 == null) return null;
+  const ref = (c70 != null ? c70 : c50);
+  if (c50 != null && g9 <= c50) return { k: 'ok', t: '안정', msg: '공개된 50%컷보다도 내 환산 등급이 앞섭니다.' };
+  if (g9 <= ref + 0.001) return { k: 'mid', t: '적정', msg: '공개된 70%컷 안에 들어갑니다.' };
+  if (g9 <= ref + 0.3) return { k: 'soft', t: '소신', msg: '70%컷보다 조금 낮습니다(0.3등급 이내).' };
+  return { k: 'up', t: '상향', msg: '70%컷보다 내 등급이 낮아 상향 지원에 해당합니다.' };
+}
+function deptTierJeongsi(p, r){
+  if (p == null || r == null) return null;
+  const c50 = r.p5, c70 = r.p7;
+  if (c50 == null && c70 == null) return null;
+  const ref = (c70 != null ? c70 : c50);
+  if (c50 != null && p >= c50) return { k: 'ok', t: '안정', msg: '공개된 50% 백분위보다 내 평균이 높습니다.' };
+  if (p >= ref) return { k: 'mid', t: '적정', msg: '공개된 70% 백분위 안에 들어갑니다.' };
+  if (p >= ref - 3) return { k: 'soft', t: '소신', msg: '70%컷보다 3점 이내로 낮습니다.' };
+  return { k: 'up', t: '상향', msg: '70%컷보다 내 백분위가 낮아 상향 지원에 해당합니다.' };
+}
+
+function deptCardHTML(u, g, susi){
+  const r = (state.dtrack ? (g.rows.find(x => x.track === state.dtrack) || g.main) : g.main);
+  const cut = deptCutText(r, susi);
+  const tier = susi ? deptTierSusi(calcSusi() && calcSusi().g9, r)
+                    : deptTierJeongsi(calcJeongsi() && calcJeongsi().avg, r);
+  const cell = (k, v) => `<div class="dpt-cell"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const others = g.rows.length > 1
+    ? `<div class="dpt-cells">${g.rows.map((x, i) =>
+        `<button class="dpt-chip ${r === x ? 'on' : ''}" data-dtrack="${encodeURIComponent(x.track)}">${x.track.replace(/^\[|\]$/g, '')}${x.w ? ' · ' + x.w : ''}</button>`).join('')}</div>`
+    : '';
+  const bar = (() => {
+    if (susi && r.g5 != null && r.g7 != null && calcSusi()){
+      const g9 = calcSusi().g9, lo = r.g5 - 0.6, hi = r.g7 + 0.6, sp = Math.max(0.05, hi - lo);
+      const pos = clamp((g9 - lo) / sp, 0, 1) * 100, p5 = clamp((r.g5 - lo) / sp, 0, 1) * 100, p7 = clamp((r.g7 - lo) / sp, 0, 1) * 100;
+      return `<div class="dpt-bar"><div class="q" style="left:${p5}%"></div><div class="q" style="left:${p7}%"></div><div class="me" style="left:calc(${pos.toFixed(1)}% - 1.5px)"></div></div>
+        <div class="dpt-lbl"><span>50% ${num(r.g5)}</span><span>내 ${num(g9)}</span><span>70% ${num(r.g7)}</span></div>`;
+    }
+    if (!susi && r.p5 != null && r.p7 != null && calcJeongsi()){
+      const p = calcJeongsi().avg, lo = Math.max(0, r.p7 - 8), hi = Math.min(100, r.p5 + 8), sp = Math.max(1, hi - lo);
+      const pos = clamp((p - lo) / sp, 0, 1) * 100, q70 = clamp((r.p7 - lo) / sp, 0, 1) * 100, q50 = clamp((r.p5 - lo) / sp, 0, 1) * 100;
+      return `<div class="dpt-bar"><div class="q" style="left:${q70}%"></div><div class="q" style="left:${q50}%"></div><div class="me" style="left:calc(${pos.toFixed(1)}% - 1.5px)"></div></div>
+        <div class="dpt-lbl"><span>70% ${num(r.p7, 1)}</span><span>내 ${num(p, 1)}</span><span>50% ${num(r.p5, 1)}</span></div>`;
+    }
+    return '';
+  })();
+  return `<div class="dpt-card">
+    <div class="nm">${g.d}</div>
+    <div class="tr">${r.track}${r.w ? ' · ' + r.w : ''}${r.camp && r.camp !== '본교' ? ' · ' + r.camp : ''}</div>
+    <div class="dpt-grid">
+      ${cell('모집인원', r.f != null ? fmt(r.f) + '명' : (r.q != null ? fmt(r.q) + '명' : '—'))}
+      ${cell('경쟁률', r.c != null ? num(r.c) + ':1' : '—')}
+      ${cell('충원인원', r.n != null ? fmt(r.n) + '명' : '—')}
+      ${cell('50%컷', susi ? (r.g5 != null ? num(r.g5) : '—') : (r.p5 != null ? num(r.p5, 1) : '—'))}
+      ${cell('70%컷', susi ? (r.g7 != null ? num(r.g7) : '—') : (r.p7 != null ? num(r.p7, 1) : '—'))}
+    </div>
+    ${tier ? `<div class="dpt-tier ${tier.k}">${tier.t} · ${tier.msg}</div>`
+           : `<div class="hint" style="margin-top:8px">${susi ? '내신' : '성적'}을 입력하면 이 학과 컷과 비교해 드려요.</div>`}
+    ${bar}
+    ${otherNote(r)}
+    ${others}
+    <div class="dpt-src">출처 · 대입정보포털 어디가 「2026학년도 전형 결과」. 대학별 환산 방식이 달라 대학 간 수치를 직접 비교할 수는 없습니다.</div>
+  </div>`;
+}
+function otherNote(r){
+  if (!r.m) return '';
+  return `<div class="hint" style="margin-top:7px">대학이 밝힌 미공개 사유 · ${r.m}</div>`;
+}
+
+function deptBoxHTML(){
+  const u = getUni(); if (!u || state.step !== 4) return '';
+  const susi = effTiming() === 'susi';
+  const head = `<div class="dpt-head">
+      <h2>📊 학과(모집단위)별 전년도 입결</h2>
+      <span class="dpt-badge">2026학년도 · 어디가</span>
+    </div>`;
+  if (DEPT_ST === 1) return `<div class="card pad">${head}<div class="dpt-empty">학과별 입결을 불러오는 중…</div></div>`;
+  if (DEPT_ST === 3) return `<div class="card pad">${head}
+    <div class="dpt-empty">학과별 입결 파일을 불러오지 못했어요. 아래 대학 전체 요약으로 비교합니다.<br>
+    <a href="https://www.adiga.kr" target="_blank" rel="noopener">어디가에서 학과별 입결 보기 ↗</a></div></div>`;
+  const rows = deptRows(u);
+  if (rows === null) return `<div class="card pad">${head}
+    <div class="dpt-empty">이 대학은 어디가에 학과별 입결을 공개하지 않았어요.<br>
+    <a href="https://www.adiga.kr" target="_blank" rel="noopener">어디가에서 확인하기 ↗</a></div></div>`;
+  const groups = deptGroups(rows);
+  const q = (state.deptQ || '').trim();
+  const shown = q ? groups.filter(g => (g.d + ' ' + g.rows.map(r => r.track).join(' ')).indexOf(q) >= 0) : groups;
+  const g = state.dept ? groups.find(x => x.d === state.dept) : null;
+  const list = shown.length
+    ? shown.map(x => {
+        const t = deptCutText(x.main, susi);
+        return `<button class="dpt-row ${g && g.d === x.d ? 'on' : ''}" data-dept="${encodeURIComponent(x.d)}">
+          <span class="dpt-nm">${x.d}</span>
+          <span class="dpt-cut ${t ? '' : 'na'}">${t || '컷 미공개'}</span>
+          <span class="dpt-sub">${x.main.c != null ? '경쟁률 ' + num(x.main.c) + ':1' : '경쟁률 —'}${x.main.n != null ? ' · 충원 ' + fmt(x.main.n) + '명' : ''}${x.rows.length > 1 ? ' · 전형 ' + x.rows.length + '개' : ''}</span>
+        </button>`;
+      }).join('')
+    : `<div class="dpt-empty">검색어에 맞는 모집단위가 없어요.</div>`;
+  return `<div class="card pad">
+    ${head}
+    <div class="hint" style="margin-top:6px">${susi ? '수시' : '정시'}${susi && state.type ? ' · ' + (state.type === '농어촌' ? '농어촌전형' : state.type) : ''} 기준으로 공개된 모집단위 ${groups.length}개예요. 학과를 고르면 그 학과의 실제 전년도 컷과 비교 결과를 보여 드려요.</div>
+    <input class="dpt-search" id="deptQ" type="search" placeholder="학과 이름으로 찾기 (예: 경영, 컴퓨터)" value="${(state.deptQ || '').replace(/"/g, '&quot;')}">
+    <div class="dpt-list">${list}</div>
+    ${g ? deptCardHTML(u, g, susi) : `<div class="hint" style="margin-top:9px">학과를 고르지 않으면 아래는 대학 전체 중앙값 기준으로 비교합니다.</div>`}
+  </div>`;
+}
+
+function mountDeptPanel(){
+  const host = document.querySelector('#step4 .score-grid');
+  if (!host || !getUni()) return;
+  deptStyle();
+  let box = document.getElementById('deptBox');
+  if (!box){ box = document.createElement('div'); box.id = 'deptBox'; host.parentNode.insertBefore(box, host); }
+  const draw = () => {
+    const b = document.getElementById('deptBox'); if (!b) return;
+    b.innerHTML = deptBoxHTML();
+    bindDept();
+  };
+  draw();
+  deptEnsure(() => { const b = document.getElementById('deptBox'); if (b){ b.innerHTML = deptBoxHTML(); bindDept(); } });
+  // 성적 입력이 바뀌면 학과 카드의 비교 결과만 다시 그린다
+  const live = () => document.querySelectorAll('#step4 input, #step4 select');
+  live().forEach(el => {
+    if (el.dataset.deptBound) return;
+    el.dataset.deptBound = '1';
+    el.addEventListener('input', () => setTimeout(deptRedrawCard, 0));
+    el.addEventListener('change', () => setTimeout(deptRedrawCard, 0));
+  });
+}
+function deptRedrawCard(){
+  const box = document.getElementById('deptBox'); if (!box) return;
+  const card = box.querySelector('.dpt-card'); if (!card) return;
+  const u = getUni(); if (!u) return;
+  const groups = deptGroups(deptRows(u) || []);
+  const g = groups.find(x => x.d === state.dept); if (!g) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = deptCardHTML(u, g, effTiming() === 'susi');
+  const fresh = wrap.firstElementChild;
+  if (!fresh) return;
+  card.replaceWith(fresh);
+  bindDeptRows();
+}
+function bindDept(){
+  const box = document.getElementById('deptBox'); if (!box) return;
+  const qi = box.querySelector('#deptQ');
+  if (qi){
+    qi.oninput = () => {
+      state.deptQ = qi.value;
+      const list = box.querySelector('.dpt-list');
+      // 목록만 다시 그린다(입력 포커스 유지)
+      const u = getUni(); const rows = deptRows(u) || [];
+      const susi = effTiming() === 'susi';
+      const groups = deptGroups(rows);
+      const q = (state.deptQ || '').trim();
+      const shown = q ? groups.filter(g => (g.d + ' ' + g.rows.map(r => r.track).join(' ')).indexOf(q) >= 0) : groups;
+      if (list){
+        list.innerHTML = shown.length ? shown.map(x => {
+          const t = deptCutText(x.main, susi);
+          return `<button class="dpt-row ${state.dept === x.d ? 'on' : ''}" data-dept="${encodeURIComponent(x.d)}">
+            <span class="dpt-nm">${x.d}</span>
+            <span class="dpt-cut ${t ? '' : 'na'}">${t || '컷 미공개'}</span>
+            <span class="dpt-sub">${x.main.c != null ? '경쟁률 ' + num(x.main.c) + ':1' : '경쟁률 —'}${x.main.n != null ? ' · 충원 ' + fmt(x.main.n) + '명' : ''}${x.rows.length > 1 ? ' · 전형 ' + x.rows.length + '개' : ''}</span>
+          </button>`;
+        }).join('') : `<div class="dpt-empty">검색어에 맞는 모집단위가 없어요.</div>`;
+        bindDeptRows();
+      }
+    };
+  }
+  bindDeptRows();
+}
+function bindDeptRows(){
+  const box = document.getElementById('deptBox'); if (!box) return;
+  box.querySelectorAll('[data-dept]').forEach(b => b.onclick = () => {
+    const d = decodeURIComponent(b.dataset.dept);
+    state.dept = (state.dept === d) ? null : d;
+    state.dtrack = null;
+    mountDeptPanel();
+  });
+  box.querySelectorAll('[data-dtrack]').forEach(b => b.onclick = () => {
+    state.dtrack = decodeURIComponent(b.dataset.dtrack);
+    mountDeptPanel();
+  });
+}
+/* ===== DEPT_CUTOFF_PANEL_END ===== */
 
 /* ---------- init ---------- */
 renderStep1();

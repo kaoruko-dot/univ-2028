@@ -2146,7 +2146,7 @@ function artsCollegeCard(s){
   const q = s.quota || {};
   const y28 = s.dataYear === '2028';
   const hasQ = Object.keys(q).length > 0;
-  const label = y28 ? '정원내' : '2027 기준';
+  const label = y28 ? '정원내' : '정원내(2027)';
   return `<button class="ar-card colg" data-artschool="${s.id}">
     <div class="hd">
       <div class="nm">${s.name}<small>${s.kind} · ${s.yearsLabel} · ${s.region}</small></div>

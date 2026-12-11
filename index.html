@@ -1466,6 +1466,7 @@ function renderStep3(){
             style="cursor:pointer;border-color:${state.track===s.n?'var(--brand)':'var(--line)'};${state.track===s.n?'box-shadow:0 0 0 3px rgba(51,85,255,.10)':''}">
             <div class="h">
               <span class="nm">${s.n}</span>
+              ${s.q ? `<span class="ty" style="background:#eef2ff;color:#3552d6">${fmt(s.q)}명</span>` : ''}
               <span class="ty" style="background:${TYPE_COLOR[s.t]||'var(--gi)'}">${s.t}</span>
             </div>
             <div class="m">${s.m}</div>
@@ -1521,7 +1522,7 @@ function renderStep3(){
         const segs = [['수능',r.sun,'var(--sun)'],['학생부',r.stu,'var(--stu)'],['실기',r.pra,'var(--pra)']].filter(s => s[1] > 0);
         const sum = segs.reduce((a,b)=>a+b[1],0) || 1;
         return `<div class="trow-card">
-          <div class="h"><span class="nm">${r.j}</span><span class="ty" style="background:${trackColor(r.t)}">${r.t}</span></div>
+          <div class="h"><span class="nm">${r.j}</span>${r.q ? `<span class="ty" style="background:#eef2ff;color:#3552d6">${fmt(r.q)}명</span>` : ''}<span class="ty" style="background:${trackColor(r.t)}">${r.t}</span></div>
           <div class="vals">
             ${r.sun ? `<span class="v" style="color:var(--sun)">수능 ${r.sun}<small>%</small></span>` : ''}
             ${r.stu ? `<span class="v" style="color:var(--stu)">학생부 ${r.stu}<small>%</small></span>` : ''}

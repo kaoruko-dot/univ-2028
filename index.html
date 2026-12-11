@@ -1678,7 +1678,9 @@ function renderSubjects(){
   const head = `<div class="sj-hero">
     <div class="rk">📘 2028 필수·권장 선택과목</div>
     <h2>${title} ${sp ? `<small>${sp.shortName}</small>` : (u.short && u.short !== u.name ? `<small>${u.short}</small>` : '')}</h2>
-    <div class="rsub">${sp ? '각 학교 모집요강·시행계획 원문에서 확인한 과목 기준입니다.' : '모집단위(학과)별로 대학이 제시한 핵심·권장 과목입니다. 계열 탭을 눌러 자연계·인문계·농어촌을 나눠 보세요.'}</div>
+    <div class="rsub">${sp ? '각 학교 모집요강·시행계획 원문에서 확인한 과목 기준입니다.'
+      : (d && d.st === 'pub' ? '모집단위(학과)별로 대학이 제시한 핵심·권장 과목입니다. 계열 탭을 눌러 자연계·인문계·농어촌을 나눠 보세요.'
+        : '이 대학의 2028학년도 권장과목 공개 여부와 확인 방법을 정리했습니다.')}</div>
     ${sp ? `<div class="sj-tabs"><button class="sj-tab ${tab!=='h'&&tab!=='rural'?'on':''}" data-sjtab="n">자연계</button>
       <button class="sj-tab ${tab==='h'?'on':''}" data-sjtab="h">인문계·공통</button>
       <button class="sj-tab rural ${tab==='rural'?'on':''}" data-sjtab="rural">🌾 농어촌</button></div>`

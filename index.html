@@ -2253,7 +2253,7 @@ function artsUnisHtml(){
     ${q ? `<div class="hint" style="margin-top:8px;color:#8a4f00">‘${q}’${state.artsField ? ' · ' + state.artsField : ''} 검색 결과 ${list.length}곳</div>` : ''}
     ${list.length ? `<div class="ar-list">${shown.map(artsUniRow).join('')}</div>` : `<div class="ar-empty">조건에 맞는 대학이 없어요. 다른 분야를 눌러 보거나 대학 이름으로 검색해 보세요.</div>`}
     ${list.length > state.artsMore ? `<button class="ar-more" data-artmore="1">${fmt(list.length - state.artsMore)}곳 더 보기</button>` : ''}
-    <div class="ar-src"><b>분야 표시</b> · 각 대학 2028 시행계획 원문에 나온 모집단위 이름·전형요소에서 확인된 계열만 붙였습니다. 원문이 이미지 PDF인 대학은 일부 계열이 빠질 수 있어요.
+    <div class="ar-src"><b>분야·모집단위</b> · 각 대학 2028 시행계획 원문에 나온 모집단위 이름과 전형요소 문구에서 확인된 것만 적었습니다. 원문이 이미지 PDF인 대학(경희대·이화여대 등)은 일부 계열·학과가 빠질 수 있어요.
       <div style="margin-top:5px"><b>합계</b> · 위 대학별 인원을 더하면 수시 21,767명인데, 대교협 전국 합계는 21,848명입니다. 화면 위 큰 숫자는 전국 합계(대교협 기준)를 썼습니다.</div></div>
   </div>
 
@@ -2271,7 +2271,13 @@ function artsUnisHtml(){
   </div>`;
 }
 
+function artsUnitNames(u){
+  const out = [];
+  Object.keys(u.fields || {}).forEach(f => (u.fields[f] || []).forEach(n => { if (!out.includes(n)) out.push(n); }));
+  return out;
+}
 function artsUniRow(u){
+  const un = artsUnitNames(u);
   return `<div class="ar-row">
     <div class="hd">
       <div class="nm">${u.name}<small>${u.short}</small></div>
@@ -2279,6 +2285,7 @@ function artsUniRow(u){
     </div>
     <div class="ft">${arFieldChips(u.fieldOrder)}
       ${u.hasDetail ? '<span class="ar-f" style="background:#ecfdf5;color:#047857;border-color:#bbf7d0">계열별 상세</span>' : ''}</div>
+    ${un.length ? `<div class="hint" style="margin-top:6px">모집단위 · ${un.slice(0, 3).join(' · ')}${un.length > 3 ? ' 외' : ''}</div>` : ''}
     <div class="btns">
       <button class="ar-mini pri" data-artuni="${u.uniId}">${u.hasDetail ? '전형 상세 보기' : '수시·정시 보기'} →</button>
       ${arHasSubj.has(u.uniId) ? `<button class="ar-mini" data-artsubj="${u.uniId}">📘 권장과목</button>` : ''}

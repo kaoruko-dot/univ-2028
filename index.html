@@ -3046,9 +3046,10 @@ function deptCardHTML(u, g, susi){
   const tier = susi ? deptTierSusi(calcSusi() && calcSusi().g9, r)
                     : deptTierJeongsi(calcJeongsi() && calcJeongsi().avg, r);
   const cell = (k, v) => `<div class="dpt-cell"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const camp = x => (x.camp && x.camp !== '본교') ? ' · ' + x.camp : '';
   const others = g.rows.length > 1
     ? `<div class="dpt-cells">${g.rows.map((x, i) =>
-        `<button class="dpt-chip ${r === x ? 'on' : ''}" data-dtrack="${encodeURIComponent(x.track)}">${x.track.replace(/^\[|\]$/g, '')}${x.w ? ' · ' + x.w : ''}</button>`).join('')}</div>`
+        `<button class="dpt-chip ${r === x ? 'on' : ''}" data-dtrack="${encodeURIComponent(x.track)}">${x.track.replace(/^\[|\]$/g, '')}${x.w ? ' · ' + x.w : ''}${camp(x)}</button>`).join('')}</div>`
     : '';
   const bar = (() => {
     if (susi && r.g5 != null && r.g7 != null && calcSusi()){
@@ -3115,7 +3116,7 @@ function deptBoxHTML(){
         return `<button class="dpt-row ${g && g.d === x.d ? 'on' : ''}" data-dept="${encodeURIComponent(x.d)}">
           <span class="dpt-nm">${x.d}</span>
           <span class="dpt-cut ${t ? '' : 'na'}">${t || '컷 미공개'}</span>
-          <span class="dpt-sub">${x.main.c != null ? '경쟁률 ' + num(x.main.c) + ':1' : '경쟁률 —'}${x.main.n != null ? ' · 충원 ' + fmt(x.main.n) + '명' : ''}${x.rows.length > 1 ? ' · 전형 ' + x.rows.length + '개' : ''}</span>
+          <span class="dpt-sub">${x.main.c != null ? '경쟁률 ' + num(x.main.c) + ':1' : '경쟁률 —'}${x.main.n != null ? ' · 충원 ' + fmt(x.main.n) + '명' : ''}${x.rows.length > 1 ? ' · 전형 ' + x.rows.length + '개' : ''}${x.main.camp && x.main.camp !== '본교' ? ' · ' + x.main.camp : ''}</span>
         </button>`;
       }).join('')
     : `<div class="dpt-empty">검색어에 맞는 모집단위가 없어요.</div>`;

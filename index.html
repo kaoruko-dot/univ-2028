@@ -3091,6 +3091,8 @@ function otherNote(r){
 function deptBoxHTML(){
   const u = getUni(); if (!u || state.step !== 4) return '';
   const susi = effTiming() === 'susi';
+  // 논술·실기형은 학과별 내신·수능 컷 비교 대상이 아니라 패널을 띄우지 않는다
+  if (susi && state.type && ['교과', '종합', '농어촌'].indexOf(state.type) < 0) return '';
   const head = `<div class="dpt-head">
       <h2>📊 학과(모집단위)별 전년도 입결</h2>
       <span class="dpt-badge">2026학년도 · 어디가</span>
@@ -3119,9 +3121,9 @@ function deptBoxHTML(){
     : `<div class="dpt-empty">검색어에 맞는 모집단위가 없어요.</div>`;
   return `<div class="card pad">
     ${head}
-    <div class="hint" style="margin-top:6px">${susi ? '수시' : '정시'}${susi && state.type ? ' · ' + (state.type === '농어촌' ? '농어촌전형' : state.type) : ''} 기준으로 공개된 모집단위 ${groups.length}개예요. 학과를 고르면 그 학과의 실제 전년도 컷과 비교 결과를 보여 드려요.</div>
-    <input class="dpt-search" id="deptQ" type="search" placeholder="학과 이름으로 찾기 (예: 경영, 컴퓨터)" value="${(state.deptQ || '').replace(/"/g, '&quot;')}">
-    <div class="dpt-list">${list}</div>
+    <div class="hint" style="margin-top:6px">${susi ? '수시' : '정시'}${state.type ? ' · ' + (state.type === '농어촌' ? '농어촌전형' : state.type) : ''} 기준으로 공개된 모집단위 ${groups.length}개예요. 학과를 고르면 그 학과의 실제 전년도 컷과 비교 결과를 보여 드려요.</div>
+    ${groups.length ? `<input class="dpt-search" id="deptQ" type="search" placeholder="학과 이름으로 찾기 (예: 경영, 컴퓨터)" value="${(state.deptQ || '').replace(/"/g, '&quot;')}">
+    <div class="dpt-list">${list}</div>` : `<div class="dpt-empty" style="text-align:left;padding:10px 2px">이 대학은 ${susi ? '수시' : '정시'}${susi && state.type ? ' ' + (state.type === '농어촌' ? '농어촌' : state.type) : ''} 전형의 학과별 입결을 어디가에 공개하지 않았어요. 아래 대학 전체 요약으로 비교합니다.<br><a href="https://www.adiga.kr" target="_blank" rel="noopener">어디가에서 확인하기 ↗</a></div>`}
     ${g ? deptCardHTML(u, g, susi) : `<div class="hint" style="margin-top:9px">학과를 고르지 않으면 아래는 대학 전체 중앙값 기준으로 비교합니다.</div>`}
   </div>`;
 }

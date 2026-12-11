@@ -791,6 +791,18 @@ function search(term){
     });
     if (score >= 0) out.push({kind:'sp', s, score, name:s.name});
   });
+  // 🎬 194개 대학 집계 밖의 예술 전문대학·전공대학 (서울예대·동방예대·청강대 등)
+  const colNorm = x => (x || '').replace(/\s+/g, '').toLowerCase();
+  (ARTS.schools || []).filter(s => s.group === 'college').forEach(s => {
+    const keys = [s.name, s.short].concat(s.alias || [])
+      .flatMap(x => [colNorm(x), norm(x).toLowerCase()]).filter(Boolean);
+    let score = -1;
+    keys.forEach(k => {
+      const sc = k === ql ? 0 : k.startsWith(ql) ? 1 : k.includes(ql) ? 4 : -1;
+      if (sc >= 0 && (score < 0 || sc < score)) score = sc;
+    });
+    if (score >= 0) out.push({kind:'col', s, score, name:s.name});
+  });
   out.sort((a,b) => a.score - b.score
     || (a.kind === b.kind ? 0 : a.kind === 'sp' ? -1 : 1)
     || a.name.localeCompare(b.name,'ko'));
@@ -836,6 +848,12 @@ function renderStep1(){
     else paintGrid(DATA.universities.slice().sort((a,b)=>b.total-a.total).slice(0,60), '모집인원이 큰 60개 대학입니다. 검색으로 194개 대학을 모두 찾을 수 있어요.', m);
   });
   paintGrid(QUICK_INSEOUL.map(byId).filter(Boolean), '인서울 주요 15개 대학입니다.', 'in');
+}
+function openCollege(id){
+  openArts();
+  state.artsSchool = id;
+  renderArts(); renderSteps();
+  window.scrollTo({top: 0, behavior: 'smooth'});
 }
 function openArts(){
   state.artsTab = state.artsTab || 'schools';
@@ -2888,6 +2906,10 @@ q.addEventListener('input', () => {
     <div class="sres" data-sp="${it.s.id}">
       <span class="nm">${it.s.shortName} <span style="font-size:10.5px;color:#7c5cff">🎖 특수대학</span></span>
       <span class="meta">${spSci(it.s) ? '과기원' : '사관·경찰대'} · ${spQuotaShort(it.s)}</span>
+    </div>` : it.kind === 'col' ? `
+    <div class="sres" data-col="${it.s.id}">
+      <span class="nm">${it.s.short} <span style="font-size:10.5px;color:#1d4ed8">🎬 ${it.s.kind}</span></span>
+      <span class="meta">${it.s.dataYear === '2028' ? '정원내' : '정원(2027)'} ${fmt(it.s.total)} · 수시1차 ${it.s.quota && it.s.quota['수시1차'] ? fmt(it.s.quota['수시1차']) : '–'} · ${it.s.dataYear} 기준</span>
     </div>` : `
     <div class="sres" data-id="${it.u.id||it.u.short}">
       <span class="nm">${it.u.short}${it.u.id?' <span style="color:#12b886;font-size:11px">●</span>':''}</span>
@@ -2895,10 +2917,11 @@ q.addEventListener('input', () => {
     </div>`).join('') : `<div class="sres" style="cursor:default"><span class="nm" style="color:var(--ink3)">검색 결과가 없어요. 다른 이름으로 찾아보세요.</span></div>`;
   $$('#results .sres[data-id]').forEach(el => el.onclick = () => pickUni(el.dataset.id));
   $$('#results .sres[data-sp]').forEach(el => el.onclick = () => pickUni(el.dataset.sp));
+  $$('#results .sres[data-col]').forEach(el => el.onclick = () => openCollege(el.dataset.col));
 });
 q.addEventListener('keydown', e => {
   if (e.key === 'Enter'){
-    const first = $('#results .sres[data-id]');
+    const first = $('#results .sres[data-id], #results .sres[data-sp], #results .sres[data-col]');
     if (first) first.click();
   }
 });

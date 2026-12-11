@@ -432,7 +432,7 @@ ul.glist.case li{color:var(--ink)}
 .sj-badge.rec{background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}
 .sj-sum{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .sj-chip{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--ink2)}
-.sj-chip b{color:#312e81;font-variant-numeric:tabular-nums;margin:0 3px}
+.sj-chip b{color:#312e81;font-variant-numeric:tabular-nums;margin-left:3px}
 .sj-chip b{color:#312e81;font-variant-numeric:tabular-nums}
 .sj-row{border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:#fff;margin-top:9px}
 .sj-row .d{font-size:13.5px;font-weight:800;letter-spacing:-.01em;line-height:1.45;word-break:keep-all}
@@ -1656,10 +1656,8 @@ function sjSpecialBody(sp, tab){
     return `<div class="notice blue"><b>농어촌 전형</b> · ${d.rural.text}</div>
       <div class="sj-note" style="margin-top:10px">${d.note || ''}</div>`;
   }
-  return `<div class="card pad" style="margin-top:12px;box-shadow:none;border-color:var(--line)">
-      <div class="sec-h"><h2>${tab === 'h' ? '인문계' : '자연계'} 기준</h2><span class="sub">${d.src.doc}</span></div>
+  return `<div class="sec-h"><h2>${tab === 'h' ? '인문계' : '자연계'} 기준</h2><span class="sub">${d.src.doc}</span></div>
       <div class="sj-rural">${kv(tab === 'h' ? d.hum : d.nat)}</div>
-    </div>
     <div class="notice" style="margin-top:12px">${d.note || ''}</div>
     <div class="sj-src"><b>출처</b> · ${d.src.doc} (${d.src.page})
       <div class="lnks"><a class="btn-adiga gray" href="${d.src.url}" target="_blank" rel="noopener">${sp.shortName} 입학처 ↗</a></div></div>`;

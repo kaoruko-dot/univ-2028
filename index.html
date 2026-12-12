@@ -3684,12 +3684,20 @@ function gqGroups(){
   });
   return list;
 }
-function gqAutoPick(){
-  const gs = gqGroups();
-  if (!gs.length){ GQ.key = ''; return; }
-  const all = [];
-  gs.forEach(g => g.rows.forEach(r => all.push(r)));
-  if (!all.some(r => gapKey(r) === GQ.key)) GQ.key = gapKey(gs[0].main);
+function gqShownGroups(){
+  const all = gqGroups();
+  const q = (GQ.q || '').trim();
+  const shown = q ? all.filter(g => (g.d + ' ' + g.rows.map(r => r.track).join(' ')).indexOf(q) >= 0) : all;
+  return {all, pool: shown.length ? shown : all};
+}
+function gqAutoPick(keepDept){
+  const {all, pool} = gqShownGroups();
+  if (!all.length){ GQ.key = ''; return; }
+  if (keepDept){
+    const m = all.find(g => g.d === keepDept);
+    if (m){ GQ.key = gapKey(m.main); return; }
+  }
+  if (!pool.some(g => g.rows.some(r => gapKey(r) === GQ.key))) GQ.key = gapKey(pool[0].main);
 }
 function gqSusi(){
   if (GQ.sys === '5'){
@@ -3864,9 +3872,11 @@ function mountGapQuick(){
     refreshGapQuickList(); refreshGapQuickResult();
   };
   $$('#gqTiming button').forEach(b => b.onclick = () => {
+    const cur = gqRows().find(x => gapKey(x) === GQ.key);
+    const keepDept = cur ? cur.d : '';
     GQ.timing = b.dataset.v; GQ.key = '';
     $$('#gqTiming button').forEach(x => x.classList.toggle('on', x === b));
-    renderGqInputs(); gqAutoPick(); refreshGapQuickList(); refreshGapQuickResult();
+    renderGqInputs(); gqAutoPick(keepDept); refreshGapQuickList(); refreshGapQuickResult();
   });
   const qi = document.getElementById('gqQ');
   if (qi) qi.oninput = () => { GQ.q = qi.value; refreshGapQuickList(); };

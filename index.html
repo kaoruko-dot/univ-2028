@@ -1753,10 +1753,13 @@ async function renderCmCards(u, isSusi){
   const box = document.getElementById('cmBox');
   if (!box || !u) return;
   const key = u.short;
-  box.innerHTML = `<div class="card pad cm-card"><div class="hint">대교협 자료집(4-2·4-3·4-4)을 불러오고 있어요…</div></div>`;
-  const [sun, hak, min] = await Promise.all([cmFetch('sun'), cmFetch('hak'), cmFetch('min')]);
+  box.innerHTML = `<div class="card pad cm-card"><div class="hint">대교협 자료집(${isSusi ? '4-3·4-2' : '4-4·4-2'})을 불러오고 있어요…</div></div>`;
+  const need = isSusi ? ['hak', 'min'] : ['sun', 'min'];
+  const got = {};
+  await Promise.all(need.map(async w => { got[w] = await cmFetch(w); }));
   const box2 = document.getElementById('cmBox');
   if (!box2 || state.step !== 3) return;
+  const hak = got.hak, sun = got.sun, min = got.min;
   let html = '';
   if (isSusi){
     const a = cmPick(hak && hak.u[key], true);

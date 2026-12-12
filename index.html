@@ -3564,7 +3564,7 @@ function gapSubjTable(subs, need){
 function gapPanelHTML(o){
   const susi = !!o.susi;
   const r = o.r;
-  const tagTxt = (o.dept ? o.dept + ' · ' : '') + '작년 입결 기준';
+  const tagTxt = ((o.variant === 'quick' && o.dept) ? o.dept + ' · ' : '') + '작년 입결 기준';
   const head = (o.variant === 'quick')
     ? `<div class="gap-head"><div class="gap-title" style="font-size:12.5px">${cmEsc(o.dept || '학과를 골라 주세요')}</div>
         <span class="gap-tag">작년 입결 기준</span></div>`
